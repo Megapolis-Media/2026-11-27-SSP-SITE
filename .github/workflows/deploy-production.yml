@@ -1,0 +1,17 @@
+name: Deploy SSP production
+on:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: ssp-production
+  cancel-in-progress: false
+jobs:
+  approve-release:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - name: Authorize this revision for the server
+        run: printf 'SSP revision %s approved for rollout\n' "$GITHUB_SHA"
