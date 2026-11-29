@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { isIP } from 'node:net';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import site from '../dist/server/index.mjs';
@@ -9,13 +10,40 @@ import { openStorage } from './storage.mjs';
 process.umask(0o077);
 const origin = new URL(process.env.SSP_PUBLIC_ORIGIN || 'https://ssp-radio.ru').origin;
 const authFile = process.env.SSP_AUTH_FILE || '/run/secrets/ssp-auth.env';
-const password = readFileSync(authFile, 'utf8').match(/^SSP_OWNER_PASSWORD=([a-zA-Z0-9_-]{24,})\r?$/m)?.[1];
+const password = readFileSync(authFile, 'utf8').match(/^SSP_OWNER_PASSWORD=([a-zA-Z0-9_-]{6}|[a-zA-Z0-9_-]{24,})\r?$/m)?.[1];
 if (!password) throw new Error('SSP owner password is missing or invalid');
 const expected = createHash('sha256').update('Basic ' + Buffer.from('owner:' + password).toString('base64')).digest();
 const { DB, BUCKET, close } = openStorage(process.env.SSP_DATA_DIR || '/data');
 const secureHeaders = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const sessionSeconds = 8 * 60 * 60;
 const nowSeconds = () => Math.floor(Date.now() / 1000);
+const attemptsByClient = new Map();
+let failedAttempts = 0;
+let resetAttemptsAt = 0;
+
+function checkPassword(incoming, supplied) {
+  const now = nowSeconds();
+  if (now >= resetAttemptsAt) {
+    attemptsByClient.clear();
+    failedAttempts = 0;
+    resetAttemptsAt = now + 10 * 60;
+  }
+
+  // The loopback-published service receives X-Real-IP from our Nginx proxy.
+  const forwarded = incoming.headers['x-real-ip'];
+  const client = typeof forwarded === 'string' && isIP(forwarded) ? forwarded : incoming.socket.remoteAddress;
+  const previous = attemptsByClient.get(client) ?? 0;
+  if (previous >= 5 || failedAttempts >= 120) {
+    return { accepted: false, retryAfter: resetAttemptsAt - now };
+  }
+
+  const accepted = timingSafeEqual(createHash('sha256').update(supplied).digest(), expected);
+  if (!accepted) {
+    attemptsByClient.set(client, previous + 1);
+    failedAttempts += 1;
+  }
+  return { accepted };
+}
 
 function signSession(expires) {
   return createHmac('sha256', password).update('ssp-owner-session:' + expires).digest();
@@ -54,10 +82,16 @@ const server = createServer(async (incoming, outgoing) => {
       (path === '/api/config' && incoming.method === 'PUT') ||
       (path.startsWith('/api/messages/') && incoming.method === 'DELETE');
     const supplied = (incoming.headers.authorization ?? '').replace(/^basic /i, 'Basic ');
-    const byPassword = supplied !== '' && timingSafeEqual(createHash('sha256').update(supplied).digest(), expected);
     const byCookie = hasOwnerSession(incoming.headers.cookie);
+    const checked = !byCookie && supplied.startsWith('Basic ') ? checkPassword(incoming, supplied) : null;
+    const byPassword = checked?.accepted ?? false;
     const owner = byPassword || byCookie;
     if ((staffPage || staffApi) && !owner) {
+      if (checked?.retryAfter) {
+        outgoing.writeHead(429, { ...secureHeaders, 'Retry-After': String(checked.retryAfter) })
+          .end('Too many authentication attempts');
+        return;
+      }
       outgoing.writeHead(401, {
         ...secureHeaders, 'WWW-Authenticate': 'Basic realm="SSP SOFT", charset="UTF-8"',
       }).end('Authentication required');
