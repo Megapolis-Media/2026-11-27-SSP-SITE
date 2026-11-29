@@ -83,10 +83,11 @@ const server = createServer(async (incoming, outgoing) => {
       (path.startsWith('/api/messages/') && incoming.method === 'DELETE');
     const supplied = (incoming.headers.authorization ?? '').replace(/^basic /i, 'Basic ');
     const byCookie = hasOwnerSession(incoming.headers.cookie);
-    const checked = !byCookie && supplied.startsWith('Basic ') ? checkPassword(incoming, supplied) : null;
+    const requiresOwner = staffPage || staffApi;
+    const checked = requiresOwner && !byCookie && supplied.startsWith('Basic ') ? checkPassword(incoming, supplied) : null;
     const byPassword = checked?.accepted ?? false;
     const owner = byPassword || byCookie;
-    if ((staffPage || staffApi) && !owner) {
+    if (requiresOwner && !owner) {
       if (checked?.retryAfter) {
         outgoing.writeHead(429, { ...secureHeaders, 'Retry-After': String(checked.retryAfter) })
           .end('Too many authentication attempts');
