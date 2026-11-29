@@ -1,0 +1,66 @@
+{
+  "duration": 4.361,
+  "settleAt": 4.01,
+  "cues": [
+    {
+      "time": 0.06,
+      "kind": "vocal",
+      "duration": 0.24,
+      "yaw": 0.17
+    },
+    {
+      "time": 0.29,
+      "kind": "vocal",
+      "duration": 0.24,
+      "yaw": -0.17
+    },
+    {
+      "time": 0.52,
+      "kind": "vocal",
+      "duration": 0.24,
+      "yaw": 0.17
+    },
+    {
+      "time": 0.75,
+      "kind": "vocal",
+      "duration": 0.24,
+      "yaw": -0.17
+    },
+    {
+      "time": 1.21,
+      "kind": "vocal",
+      "duration": 0.24,
+      "yaw": 0.17
+    },
+    {
+      "time": 1.67,
+      "kind": "response",
+      "duration": 0.24,
+      "yaw": -0.23
+    },
+    {
+      "time": 2.37,
+      "kind": "response",
+      "duration": 0.24,
+      "yaw": 0.23
+    },
+    {
+      "time": 2.84,
+      "kind": "response",
+      "duration": 0.24,
+      "yaw": -0.23
+    },
+    {
+      "time": 3.3,
+      "kind": "response",
+      "duration": 0.24,
+      "yaw": 0.23
+    },
+    {
+      "time": 3.77,
+      "kind": "response",
+      "duration": 0.24,
+      "yaw": -0.23
+    }
+  ]
+}

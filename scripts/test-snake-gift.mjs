@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {Game,cell,same} from '../public/game/engine.mjs';
+const g=new Game(()=>.42);
+assert(g.gift,'The prepared gift must appear in every new round');
+assert(!g.ice.some(p=>same(p,g.gift))&&!g.food.some(p=>same(p,g.gift)),'Gift occupies its own free cell');
+g.status='playing';g.energy=0;g.snake=[cell(7,7),cell(6,7),cell(5,7)];g.previous=g.snake.map(p=>({...p}));g.dir='right';
+g.step();assert.equal(g.gift,null);assert.equal(g.score,30);assert.equal(g.energy,100);assert.equal(g.collected,0,'Gift does not replace the mandarin mission');
+assert.equal(g.drain().filter(e=>e.type==='gift').length,1);g.step();assert.equal(g.score,30,'Gift cannot be collected twice');
+g.reset();assert(g.gift);assert.equal(g.score,0);
+for(let i=0;i<40;i++)g.spawn();assert(!g.food.some(p=>same(p,g.gift)),'Random fruit never overlaps the gift');
+g.start();g.pause();const before=JSON.stringify(g);g.update(.1);assert.equal(JSON.stringify(g),before);
+console.log('PASS gift appearance, pickup, score, energy, mission independence, one pickup per round, spawn exclusion and reset');

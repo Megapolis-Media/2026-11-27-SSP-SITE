@@ -1,0 +1,2 @@
+const digits=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001001001','111101111101111','111101111001111'];
+export function scoreDots(score){const text=String(Math.max(0,Math.floor(score)));const dots=[];for(let d=0;d<text.length;d++)for(let i=0;i<15;i++)if(digits[Number(text[d])][i]==='1')dots.push({x:d*4+i%3-(text.length*4-2)/2,y:2-Math.floor(i/3)});return dots}
