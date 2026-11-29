@@ -1,0 +1,52 @@
+{
+  "source": "User-provided SSP Soft campaign Dropbox folders and SSP_Brandbook.pdf, page 2",
+  "assets": [
+    {
+      "file": "softik-gift.png",
+      "bytes": 972708,
+      "sha256": "a002c6eddca7285b61423238bdbe8b9ab0d24c1a91d69c7a6b056d98ba10611f",
+      "width": 1448,
+      "height": 1086,
+      "mode": "RGBA"
+    },
+    {
+      "file": "softik-snowman.png",
+      "bytes": 1719985,
+      "sha256": "7063f9a600656c26012a7e87e7a00c79c5d13966c05bc7b966d2bdc8f418859f",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB"
+    },
+    {
+      "file": "Montserrat-SemiBold.ttf",
+      "bytes": 364672,
+      "sha256": "5db062548059a1de6ea993e94cf42880f03c1af574c2a0e322c8a7bec58bc347"
+    },
+    {
+      "file": "Montserrat-Bold.ttf",
+      "bytes": 261588,
+      "sha256": "c4c8cb572a5a2c43d78b3701f4b2349684e6ca4d1557e469af6065b1e099c26c"
+    },
+    {
+      "file": "PressStart2P-Regular.ttf",
+      "bytes": 116008,
+      "sha256": "8d0248e41694fdd875dbcde859ee1bae5982ecfdc6c7e5e451b48950d29ba95a"
+    },
+    {
+      "file": "ssp-logo-white.svg",
+      "bytes": 5225,
+      "sha256": "fdcf1fd1196b285df2195b792091bd0df8cafbc93627004a303e064c7f7828f2"
+    }
+  ],
+  "missing": [
+    {
+      "file": "Montserrat-Medium.ttf",
+      "reason": "Dropbox download_link denied temporary download for this file; three other original fonts downloaded."
+    }
+  ],
+  "notes": [
+    "SSP logo SVG uses original white horizontal vector paths extracted from the brandbook without redrawing.",
+    "softik-gift.png is the unmodified supplied RGBA original. Tiny residual alpha/background specks are visible.",
+    "softik-snowman.png is the unmodified supplied RGB original; it has a full winter background, not transparency."
+  ]
+}

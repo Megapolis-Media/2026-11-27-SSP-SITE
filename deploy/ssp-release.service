@@ -1,0 +1,12 @@
+[Unit]
+Description=Deploy approved SSP release from GitHub master
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ssp-poll-approved
+TimeoutStartSec=25min
+UMask=0027
+NoNewPrivileges=true
