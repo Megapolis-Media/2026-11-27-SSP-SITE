@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { Readable } from 'node:stream';
@@ -14,6 +14,23 @@ if (!password) throw new Error('SSP owner password is missing or invalid');
 const expected = createHash('sha256').update('Basic ' + Buffer.from('owner:' + password).toString('base64')).digest();
 const { DB, BUCKET, close } = openStorage(process.env.SSP_DATA_DIR || '/data');
 const secureHeaders = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+const sessionSeconds = 8 * 60 * 60;
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+function signSession(expires) {
+  return createHmac('sha256', password).update('ssp-owner-session:' + expires).digest();
+}
+
+function hasOwnerSession(cookies = '') {
+  const [, expires, signature] = /(?:^|;\s*)__Host-ssp-owner=(\d{1,12})\.([a-f0-9]{64})(?:;|$)/.exec(cookies) ?? [];
+  return Number(expires) > nowSeconds() && timingSafeEqual(Buffer.from(signature, 'hex'), signSession(expires));
+}
+
+function ownerCookie() {
+  const expires = String(nowSeconds() + sessionSeconds);
+  return '__Host-ssp-owner=' + expires + '.' + signSession(expires).toString('hex') +
+    '; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=' + sessionSeconds;
+}
 
 const server = createServer(async (incoming, outgoing) => {
   try {
@@ -22,14 +39,25 @@ const server = createServer(async (incoming, outgoing) => {
       outgoing.writeHead(400, secureHeaders).end();
       return;
     }
-    if (url.pathname === '/api/health' && ['GET', 'HEAD'].includes(incoming.method)) {
+    let path;
+    try { path = decodeURIComponent(url.pathname); }
+    catch { outgoing.writeHead(400, secureHeaders).end('Malformed URL'); return; }
+    if (path === '/api/health' && ['GET', 'HEAD'].includes(incoming.method)) {
       await DB.prepare('SELECT COUNT(*) FROM settings').first();
       outgoing.writeHead(200, { ...secureHeaders, 'Content-Type': 'application/json' })
         .end(JSON.stringify({ ok: true, revision: process.env.SSP_RELEASE || 'local' }));
       return;
     }
+
+    const staffPage = /^\/(?:admin|editor|stats)(?:[/.]|$)/i.test(path);
+    const staffApi = /^\/api\/(?:admin|stats)(?:[/.]|$)/i.test(path) ||
+      (path === '/api/config' && incoming.method === 'PUT') ||
+      (path.startsWith('/api/messages/') && incoming.method === 'DELETE');
     const supplied = (incoming.headers.authorization ?? '').replace(/^basic /i, 'Basic ');
-    if (!timingSafeEqual(createHash('sha256').update(supplied).digest(), expected)) {
+    const byPassword = supplied !== '' && timingSafeEqual(createHash('sha256').update(supplied).digest(), expected);
+    const byCookie = hasOwnerSession(incoming.headers.cookie);
+    const owner = byPassword || byCookie;
+    if ((staffPage || staffApi) && !owner) {
       outgoing.writeHead(401, {
         ...secureHeaders, 'WWW-Authenticate': 'Basic realm="SSP SOFT", charset="UTF-8"',
       }).end('Authentication required');
@@ -38,8 +66,12 @@ const server = createServer(async (incoming, outgoing) => {
 
     const headers = new Headers(incoming.headers);
     headers.delete('authorization');
-    headers.set('oai-authenticated-user-email', 'megapolismedia@gmail.com');
-    headers.set('oai-authenticated-user-id', 'ssp-vps-owner');
+    headers.delete('oai-authenticated-user-email');
+    headers.delete('oai-authenticated-user-id');
+    if (owner) {
+      headers.set('oai-authenticated-user-email', 'megapolismedia@gmail.com');
+      headers.set('oai-authenticated-user-id', 'ssp-vps-owner');
+    }
     const init = { method: incoming.method, headers };
     if (!['GET', 'HEAD'].includes(incoming.method)) {
       init.body = Readable.toWeb(incoming);
@@ -49,6 +81,9 @@ const server = createServer(async (incoming, outgoing) => {
     const output = Object.fromEntries(response.headers);
     const cache = output['cache-control'];
     output['cache-control'] = cache?.startsWith('public,') ? cache.replace(/^public,/, 'private,') : secureHeaders['Cache-Control'];
+    if (staffPage && byPassword && !byCookie && response.ok && incoming.method === 'GET') {
+      output['set-cookie'] = [...response.headers.getSetCookie(), ownerCookie()];
+    }
     outgoing.writeHead(response.status, output);
     if (response.body && incoming.method !== 'HEAD') await pipeline(Readable.fromWeb(response.body), outgoing);
     else outgoing.end();
