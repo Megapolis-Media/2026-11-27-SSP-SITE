@@ -119,7 +119,17 @@ function Portrait({asset,live,enterButton,onFrame,pulse,intro}) {
       const p=r.screen.set(ENTER_POSITION[0],.45,ENTER_POSITION[2]).project(camera);
       const inside=handoff<.05&&onKeys&&v.progress>=ENTER_ARRIVAL&&Math.abs(p.x)<.94&&Math.abs(p.y)<.94;
       btn.hidden=!inside;
-      if(inside){btn.style.left=(50+p.x*50)+'%';btn.style.top=(50-p.y*50)+'%'}
+      if(inside){
+        // Project the whole key volume, not only its label or centre.
+        const corners=[];
+        for(const x of [-.90,.90])for(const y of [-.20,.46])for(const z of [-.89,.89]){
+          const q=new Vector3(ENTER_POSITION[0]+x,y-.13*keyDepth.current,ENTER_POSITION[2]+z).project(camera);
+          corners.push([(q.x+1)*size.width/2,(1-q.y)*size.height/2]);
+        }
+        const left=Math.min(...corners.map(p=>p[0]))-4,top=Math.min(...corners.map(p=>p[1]))-4;
+        const width=Math.max(44,Math.max(...corners.map(p=>p[0]))-left+4),height=Math.max(44,Math.max(...corners.map(p=>p[1]))-top+4);
+        Object.assign(btn.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+      }
     }
   });
   return <><StudioLights/><group ref={board}><KeyboardSet showSoftik={false} keyDepth={keyDepth} pulse={pulse} onPress={()=>{}}/><Gift/></group><group ref={actor}><primitive object={asset.inner}/></group></>;
@@ -204,8 +214,7 @@ function Layer({asset,storyRef,live,onFail,onPress,pulse,playing,intro,onReady})
       page.style.setProperty('--scroll-hint-alpha',String(1-ease(.01,.18,state.progress)));
       if(!asset){node.style.setProperty('--walk',String(keyboardPose(state.progress).walk));node.style.setProperty('--dock','0')}
       if(fromScroll && crossesEnter(previous,state.progress) && !intro.current.entered){
-        if(state.visible)pressRef.current({fromScroll:true});
-        else {intro.current.entered=true;intro.current.hitEnter?.({effect:false})}
+        intro.current.entered=true;intro.current.hitEnter?.({effect:state.visible});
       }
     }
     const point=e=>{if(e.pointerType==='touch')return;

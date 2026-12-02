@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {RoundSession} from '../public/game/round-session.mjs';
+import {Game} from '../public/game/engine.mjs';
+const session=new RoundSession();
+const first=session.begin();assert.ok(session.current(first));session.close();assert.ok(!session.current(first),'A delayed server reply must not reopen a closed game');
+const next=session.begin();assert.ok(session.current(next));assert.ok(!session.current(first));
+const game=new Game();game.start();game.score=80;game.status='lost';game.reset();assert.equal(game.status,'ready');assert.equal(game.score,0);assert.equal(game.snake.length,3);assert.equal(game.drain().length,0);
+const page=fs.readFileSync('app/page.jsx','utf8'),director=fs.readFileSync('app/softik/SoftikDirector.jsx','utf8');
+assert.ok(!director.includes('pressRef.current({fromScroll:true})'),'Scrolling must not open a fortune');
+assert.match(page,/if\(options\?\.fromScroll\)\{[^}]*return\}/,'Defensive guard for scroll-triggered fortune');
+assert.ok(!page.includes('B A</span>'));assert.ok(!page.includes('Праздничный результат выбирается случайно.'));
+assert.match(page,/href="https:\/\/ssp-soft.com\/"/);assert.match(page,/className="action-dock"/);
+const buf=fs.readFileSync('public/models/softik.glb');const gltf=JSON.parse(buf.subarray(20,20+buf.readUInt32LE(12)));
+for(const name of ['TailCurl','SSPInsignia','GlintSecondaryL','GlintSecondaryR'])assert.ok(gltf.nodes.some(n=>n.name===name),name);
+assert.ok(gltf.materials.some(m=>m.name==='Yellow collar'));assert.ok(gltf.images.length);
+console.log('PASS: December review, close lifecycle, explicit fortune, contacts and mascot details');

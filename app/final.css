@@ -55,3 +55,27 @@ input::placeholder,textarea::placeholder{color:#93a7c2}
 /* Seedance backgrounds dissolve into the card instead of reading as a video rectangle. */
 .seedance-object{isolation:auto}.seedance-object video{mix-blend-mode:lighten}
 .festive-chat .chat-intro>p:not(.eyebrow),.festive-chat .message p,.festive-chat .empty-chat p{font-size:16px}
+
+/* December editorial review: reachable contacts and persistent broadcast controls. */
+.header-contacts{display:flex;align-items:center;gap:24px}
+.header-messengers{font-size:14px;text-align:right;white-space:nowrap}
+.header-messengers>div{display:flex;justify-content:flex-end;gap:16px}
+.header-messengers button{background:none;border:0;color:var(--lime);padding:10px 0;min-height:44px;font:inherit;cursor:pointer}
+.header-messengers>span{display:block;color:var(--muted);padding-bottom:8px}
+.hero-bottom{justify-content:flex-start;z-index:6;bottom:94px;right:auto;max-width:48%}
+.hero-bottom a{padding:10px 16px;border:1px solid #ffffff25;border-radius:20px;background:#061329eb;backdrop-filter:blur(8px);gap:10px}
+.hero-bottom a span[data-edit-key]{font-size:14px;letter-spacing:0;line-height:1.4}
+.hero-bottom .small-year{display:none}
+.softik-key-hit{transform:none;min-width:44px;min-height:44px}
+.action-dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));right:20px;z-index:30;max-width:calc(100vw - 24px);background:#07162bf5;border:1px solid #6681a080;border-radius:20px;padding:6px;box-shadow:0 10px 35px #0006;backdrop-filter:blur(14px)}
+.action-dock>div{display:flex;gap:4px}
+.action-dock button,.action-dock a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:0;border-radius:14px;padding:8px 15px;font:inherit;font-size:14px;font-weight:600;color:var(--lime);background:transparent;cursor:pointer}
+.action-dock a{background:#19334c;color:#fff}
+.action-dock p{margin:4px 10px 6px;max-width:340px;font-size:12px;line-height:1.4;color:#cfdef0}
+footer{padding-bottom:130px}footer .ssp-brand img{width:120px;height:auto}
+@media(max-width:1100px){.header nav{display:none}.header-phone span{display:inline}}
+@media(max-width:600px){.header{height:110px;padding:0 5vw;align-items:center}.header-contacts{gap:4px;flex-direction:column;align-items:flex-end}.header-messengers{font-size:12px}.header-messengers>div{gap:18px}.header-messengers>span{padding:0}.header-phone{min-height:32px}.hero-copy{padding-top:140px}.hero-bottom{left:5vw;max-width:90%;bottom:96px}.hero-bottom a span[data-edit-key]{font-size:12px}.action-dock{right:12px;left:12px}.action-dock>div>*{flex:1;padding:7px;font-size:12px}.action-dock p{max-width:none}.action-dock svg{width:18px}}
+
+.story-content{z-index:5}
+.hero-bottom{position:relative;inset:auto;max-width:100%;margin-top:24px;width:max-content}
+@media(max-width:700px){.hero-bottom{margin-top:16px;max-width:100%}.story-visual{top:68%;bottom:10%}.hero-bottom a{padding:8px 12px}}
