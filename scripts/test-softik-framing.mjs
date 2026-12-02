@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {AnimationMixer,Box3,Group,PerspectiveCamera,Vector3} from 'three';
+import {AnimationMixer,Box3,Group,PerspectiveCamera,Vector3,Texture} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {corners,cameraStops,ENTER_BOUNDS} from '../app/scene-layout.mjs';
 import {softikFraming} from '../app/softik/framing.mjs';
 import {keyboardPose,FULL_REVEAL,ENTER_ARRIVAL} from '../app/softik/motion.mjs';
 const bytes=readFileSync('public/models/softik.glb');
-const gltf=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+// Framing tests need geometry, not a browser image decoder. Texture integrity is checked separately.
+const loader=new GLTFLoader().register(()=>({name:'FramingTextureStub',loadTexture:async()=>new Texture()}));
+const gltf=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
 const root=gltf.scene,bounds=new Box3().setFromObject(root),center=bounds.getCenter(new Vector3()),height=bounds.max.y-bounds.min.y;
 root.position.sub(new Vector3(center.x,bounds.min.y,center.z));
 const inner=new Group();inner.add(root);inner.scale.setScalar(1.86/height);const actor=new Group();actor.add(inner);

@@ -24,7 +24,7 @@ def accessor(values, width, target=None):
     i = len(document["bufferViews"])
     document["bufferViews"].append(view)
     acc = {"bufferView": i, "componentType": 5123 if is_index else 5126,
-           "count": len(values), "type": {1:"SCALAR", 3:"VEC3", 4:"VEC4"}[width],
+           "count": len(values), "type": {1:"SCALAR", 3:"VEC3", 2:"VEC2", 4:"VEC4"}[width],
            "min": list(map(min, zip(*values))), "max": list(map(max, zip(*values)))}
     document["accessors"].append(acc)
     return len(document["accessors"]) - 1
@@ -37,9 +37,11 @@ def surface(ear=False):
         for i in range(cols + 1):
             a = 2 * math.pi * i / cols
             if ear:
-                rad = max(.015, (1-u)**.84)
-                point = (rad*math.cos(a), 2*u-1, rad*math.sin(a))
-                normal = (.9*math.cos(a), .436, .9*math.sin(a))
+                # Smooth tapered capsule: a round tip instead of a cone apex.
+                b = math.pi*u
+                rad = math.sin(b)*(1-.32*u)
+                point = (rad*math.cos(a), -math.cos(b), rad*math.sin(a))
+                normal = (math.sin(b)*math.cos(a), -math.cos(b), math.sin(b)*math.sin(a))
             else:
                 b = math.pi*u
                 point = (math.sin(b)*math.cos(a), -math.cos(b), math.sin(b)*math.sin(a))
@@ -58,9 +60,9 @@ def material(name, rgb, roughness=.26, metalness=.08):
         "baseColorFactor":[*rgb,1],"roughnessFactor":roughness,"metallicFactor":metalness}})
     return len(document["materials"])-1
 
-blue=material("Cobalt enamel",(.003,.085,.72),.20)
+blue=material("Cobalt enamel",(.004,.095,.85),.27)
 black=material("Nose and eyes",(.012,.014,.021))
-lime=material("Lime collar",(.49,.88,.004),.30)
+lime=material("Yellow collar",(1,.72,.008),.30)
 ivory=material("Eye sparkle",(.94,.97,1))
 silver=material("Medal",(.74,.78,.86),.21,.65)
 
@@ -83,24 +85,35 @@ def rot(angle, axis=0):
     q=[0,0,0,math.cos(angle/2)];q[axis]=math.sin(angle/2);return q
 
 root=node("Softik"); body=node("Body",root,(0,.57,0))
-node("Chest",body,(0,.12,-.12),(.35,.39,.55),blue)
+node("Chest",body,(0,.12,-.12),(.37,.45,.56),blue)
 node("Collar",body,(0,.47,.15),(.32,.094,.28),lime)
 node("MedalLink",body,(0,.412,.432),(.019,.037,.015),silver)
 node("Tag",body,(0,.341,.435),(.078,.079,.019),silver)
-# Raised, diagonal cuts echo the SSP insignia on the mascot medallion.
-for i in range(3):
-    stripe=node("MedalStripe"+str(i),body,((i-1)*.020,.342,.455),(.006,.029,.0035),black)
-    document["nodes"][stripe]["rotation"]=rot(.45,2)
+# Use the actual SSP symbol from the supplied vector logo on the medallion.
+logo_file=Path(__file__).resolve().parents[2]/'public/assets/ssp-symbol.png'
+while len(binary)%4: binary.append(0)
+image_start=len(binary);binary.extend(logo_file.read_bytes())
+document['bufferViews'].append({'buffer':0,'byteOffset':image_start,'byteLength':len(binary)-image_start})
+document['images']=[{'bufferView':len(document['bufferViews'])-1,'mimeType':'image/png'}]
+document['samplers']=[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}]
+document['textures']=[{'sampler':0,'source':0}]
+logo_mat=material('SSP official insignia',(1,1,1),.3,0)
+document['materials'][logo_mat]['pbrMetallicRoughness']['baseColorTexture']={'index':0}
+document['materials'][logo_mat]['alphaMode']='BLEND'
+shapes.append({'attributes':{'POSITION':accessor([(-.054,-.054,0),(.054,-.054,0),(.054,.054,0),(-.054,.054,0)],3,34962),
+ 'NORMAL':accessor([(0,0,1)]*4,3,34962),'TEXCOORD_0':accessor([(0,1),(1,1),(1,0),(0,0)],2,34962)},'indices':accessor([(0,),(1,),(2,),(0,),(2,),(3,)],1,34963)})
+node('SSPInsignia',body,(0,.341,.456),mat=logo_mat,shape=len(shapes)-1)
 head=node("HeadAim",body,(0,.63,.19))
 node("Crown",head,(0,.12,.035),(.42,.47,.42),blue)
-node("Muzzle",head,(0,.045,.30),(.34,.252,.315),blue)
+node("Muzzle",head,(0,.045,.30),(.345,.27,.315),blue)
 node("Nose",head,(0,.135,.573),(.174,.132,.094),black)
 for sign, side in [(-1,"L"),(1,"R")]:
-    ear=node("Ear"+side,head,(sign*.239,.55,-.095),(.143,.245,.13),blue,1)
+    ear=node("Ear"+side,head,(sign*.239,.55,-.095),(.16,.27,.14),blue,1)
     document["nodes"][ear]["rotation"]=rot(-sign*.15,2)
     eye=node("Eye"+side,head,(sign*.175,.245,.38))
     node("Pupil"+side,eye,(0,0,0),(.06,.085,.047),black)
-    node("Glint"+side,eye,(-.015,.027,.045),(.014,.016,.008),ivory)
+    node("Glint"+side,eye,(-.019,.025,.044),(.010,.026,.008),ivory)
+    node("GlintSecondary"+side,eye,(.009,.008,.047),(.006,.016,.005),ivory)
 # A single continuous smile follows the surface of the muzzle.
 def smile_point(t):
     x=-.205+.457*t
@@ -137,8 +150,23 @@ for name,x,z in [("FL",-.21,.22),("FR",.21,.22),("BL",-.24,-.43),("BR",.24,-.43)
     for toe in [-1,0,1]:
         node("Toe"+name+str(toe),joint,(toe*.060,-.487,.144),(.051,.067,.082),blue)
 tail=node("Tail",body,(0,.12,-.52))
-node("TailBase",tail,(.035,.11,-.09),(.088,.18,.12),blue)
-node("TailTip",tail,(.08,.29,-.13),(.17,.205,.141),blue)
+# One continuous, tapered comma-shaped curl; keep Tail pivot for animation.
+def tail_mesh():
+    positions,normals,indices=[],[],[]
+    steps,sides=64,20
+    for i in range(steps+1):
+        t=i/steps;angle=-math.pi/2+t*math.pi*1.35
+        center=(.04,.22+.22*math.sin(angle),-.12-.22*math.cos(angle))
+        radius=.075*(1-t)**.55+.004
+        for j in range(sides):
+            a=j*math.tau/sides;n=(math.cos(a),math.sin(a)*math.sin(angle),-math.sin(a)*math.cos(angle))
+            positions.append([center[k]+radius*n[k] for k in range(3)]);normals.append(n)
+        if i:
+            for j in range(sides):
+                k=(i-1)*sides+j;h=(i-1)*sides+(j+1)%sides
+                indices.extend([(k,),(h,),(k+sides,),(h,),(h+sides,),(k+sides,)])
+    return {'attributes':{'POSITION':accessor(positions,3,34962),'NORMAL':accessor(normals,3,34962)},'indices':accessor(indices,1,34963)}
+shapes.append(tail_mesh());node('TailCurl',tail,mat=blue,shape=len(shapes)-1)
 
 def clip(name, keys):
     animation={"name":name,"samplers":[],"channels":[]}
