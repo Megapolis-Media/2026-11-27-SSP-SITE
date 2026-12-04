@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync('app/page.jsx','utf8');
+const code=source.slice(source.indexOf('function stopRadio()'),source.indexOf('\nfunction startQuiz'));
+let resolvePlay,loads=0,playing=false,state='';
+const media={src:'',pause(){},removeAttribute(){this.src=''},load(){loads++},play(){return new Promise(r=>resolvePlay=r)}};
+const audio={current:media},request={current:0},connecting={current:false};
+const make=()=>new Function('audio','radioRequest','radioConnecting','cfg','playing','setPlaying','setAudioState',code+';return {toggleRadio,stopRadio}')(audio,request,connecting,{radioEnabled:true,streamUrl:'https://example.com/live.mp3'},playing,v=>playing=v,v=>state=v);
+let controls=make();const pending=controls.toggleRadio();assert.equal(connecting.current,true);controls.stopRadio();assert.equal(media.src,'');resolvePlay();await pending;assert.equal(playing,false,'Late playback must not restore stopped UI');assert.equal(state,'');
+controls=make();const start=controls.toggleRadio();assert.equal(media.src,'https://example.com/live.mp3');resolvePlay();await start;assert.equal(playing,true);assert.equal(state,'Ты слушаешь SSP Радио');make().toggleRadio();assert.equal(media.src,'');assert.equal(playing,false);assert.equal(loads,4,'Every stop discards the buffer and every start reloads the live source');
+console.log('PASS live radio stop, reconnect and cancellation during connection');
