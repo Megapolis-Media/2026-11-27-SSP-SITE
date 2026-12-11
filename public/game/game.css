@@ -40,3 +40,18 @@
 /* Keep the close control reachable even in a narrow embedded game. */
 .tools{flex-shrink:0}.tools #close{color:#fff;border-color:#7895ae}
 @media(max-width:560px){.game-header{flex-wrap:wrap}.game-header>div:first-child{flex:1;min-width:120px}.tools button{width:44px;height:44px}.game-header .hud{flex-basis:100%}}
+
+/* The in-site dialog consumes the browser viewport even without the Fullscreen API. */
+.game.site-fullscreen,.game.site-fullscreen[data-state=ready],.game.site-fullscreen[data-state=won]{height:100dvh;min-height:0;max-height:none}
+.game.site-fullscreen #expand,.game.site-fullscreen #close,.game.site-fullscreen .game-header .eyebrow{display:none}
+.game{background:radial-gradient(ellipse at 70% 15%,#204b7770,transparent 55%),radial-gradient(circle at 8% 82%,#25376a88,transparent 42%),#061329}
+.arena{background:radial-gradient(circle at 13% 17%,#ffe4b13b,transparent 4%),radial-gradient(circle at 83% 23%,#a7d6ff3c,transparent 8%),radial-gradient(circle at 93% 76%,#8efdc938,transparent 7%),radial-gradient(ellipse at 50% 40%,#21476f,#0a1e39 72%)}
+.game .game-props{grid-template-columns:repeat(3,minmax(0,1fr));max-width:290px}
+.game .support{display:flex;align-items:center;min-height:0}
+.game .support .help{width:auto;min-width:128px}
+.game[data-state=ready] .support,.game[data-state=won] .support{display:none}
+.game .dpad button{color:#eef9ff;border-color:#587897}
+@media (max-width:560px){.game .support .help{min-width:96px;font-size:12px}.game-header .tools{gap:4px}}
+@media (orientation:landscape) and (max-height:600px){.game .support{display:block;padding:0}.game .support .help{min-width:0;width:100%}.game .dpad{margin-left:auto}}
+/* Keep the arcade HUD focused on the score. */
+.game .mission,.game .rescue{display:none}
