@@ -9,6 +9,7 @@ class Video extends EventTarget {
 function fixture({ready=0, reduced=false, hidden=false}={}) {
   const video=new Video(), page=new EventTarget(), motion=new EventTarget(), browser=new EventTarget();
   video.readyState=ready; page.hidden=hidden; motion.matches=reduced;
+  browser.IntersectionObserver=class {constructor(callback){browser.observerCallback=callback}observe(target){browser.observed=target}disconnect(){browser.disconnected=true}};
   const stop=startIconPlayback(video,{document:page,motion,window:browser});
   return {video,page,motion,browser,stop};
 }
@@ -44,5 +45,5 @@ const retry=fixture(); retry.video.readyState=4;
 retry.video.play=function(){this.calls++;return Promise.reject(new Error('Autoplay suspended'))};
 fire(retry.video,'loadeddata'); await flush(); assert.equal(retry.video.calls,1);
 retry.video.play=Video.prototype.play; fire(retry.video,'canplay'); await flush();
-assert.equal(retry.video.paused,false); assert.equal(retry.video.calls,2); retry.stop();
+assert.equal(retry.video.paused,false); assert.equal(retry.video.calls,2); await flush(); retry.video.pause(); retry.browser.observerCallback([{isIntersecting:true}]); await flush(); assert.equal(retry.video.paused,false,'scrolling into view resumes a suspended icon'); retry.stop(); assert.equal(retry.browser.disconnected,true);
 console.log('PASS: icons autoplay on load/cache, background resume, reduced motion, retries and cleanup');
