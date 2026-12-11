@@ -79,3 +79,18 @@ footer{padding-bottom:130px}footer .ssp-brand img{width:120px;height:auto}
 .story-content{z-index:5}
 .hero-bottom{position:relative;inset:auto;max-width:100%;margin-top:24px;width:max-content}
 @media(max-width:700px){.hero-bottom{margin-top:16px;max-width:100%}.story-visual{top:68%;bottom:10%}.hero-bottom a{padding:8px 12px}}
+
+/* Quiet winter lighting preserves the blue/lime SSP identity. */
+.hero{background:radial-gradient(ellipse at 78% 45%,#133d7044,transparent 58%),linear-gradient(155deg,#081b38,#041027 64%,#091e36)}
+.hero-grid::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 17% 21%,#ffd48640 0,transparent 2.4%),radial-gradient(circle at 80% 16%,#bedaed50 0,transparent 2.2%),radial-gradient(circle at 94% 63%,#b1e6ff55 0,transparent 2.8%),radial-gradient(circle at 35% 83%,#dcff9e28 0,transparent 2.4%);filter:blur(7px)}
+.snake-launch{position:relative;background:radial-gradient(ellipse at 73% 52%,#204c7d,transparent 70%),linear-gradient(145deg,#132c4e,#07172e);min-width:0}
+.snake-cover{display:grid;place-items:center;position:relative;min-height:180px;margin:12px 0 20px;isolation:isolate;border:1px solid #6d9fcc4a;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 62% 35%,#269ce63d,transparent 54%),repeating-linear-gradient(90deg,transparent 0 31px,#93c8ff16 32px 33px),repeating-linear-gradient(0deg,transparent 0 31px,#93c8ff16 32px 33px),#081b35}
+.snake-cover img{width:min(52%,250px);filter:drop-shadow(0 18px 24px #0009)}
+.snake-cover span{position:absolute;right:13%;top:19%;color:#ffd27a;border:1px solid #ffd27a70;background:#172746;padding:.35rem .65rem;border-radius:99px;font:700 16px monospace}
+.snake-screen{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#061329;color:#f5f7ff;overflow:hidden}
+.snake-screen[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.snake-screen::backdrop{background:#061329}
+.snake-screen-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(5px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));border-bottom:1px solid #375575;background:#0a1c35}
+.snake-screen-bar span{font-size:clamp(10px,2.4vw,14px);font-weight:700;letter-spacing:.08em}
+.snake-screen-bar button{min-height:44px;background:#132b4b;border:1px solid #50739b;color:#f8ffed;border-radius:10px;padding:5px 12px;font-size:13px;font-weight:600}
+.snake-screen .snake-frame{display:block;width:100%;height:100%;min-height:0;border:0}
