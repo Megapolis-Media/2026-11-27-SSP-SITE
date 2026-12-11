@@ -14,3 +14,4 @@ work
 outputs
 *.key
 *.pem
+server/support/node_modules

@@ -6,14 +6,21 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import site from '../dist/server/index.mjs';
 import { openStorage } from './storage.mjs';
+import { configureSupport, handleSupportRequest, registerSupport, supportKeyFromSecret } from './support/support.mjs';
 
 process.umask(0o077);
 const origin = new URL(process.env.SSP_PUBLIC_ORIGIN || 'https://ssp-radio.ru').origin;
 const authFile = process.env.SSP_AUTH_FILE || '/run/secrets/ssp-auth.env';
-const password = readFileSync(authFile, 'utf8').match(/^SSP_OWNER_PASSWORD=([a-zA-Z0-9_-]{6}|[a-zA-Z0-9_-]{24,})\r?$/m)?.[1];
+const authContents = readFileSync(authFile, 'utf8');
+const password = authContents.match(/^SSP_OWNER_PASSWORD=([a-zA-Z0-9_-]{6}|[a-zA-Z0-9_-]{24,})\r?$/m)?.[1];
 if (!password) throw new Error('SSP owner password is missing or invalid');
 const expected = createHash('sha256').update('Basic ' + Buffer.from('owner:' + password).toString('base64')).digest();
 const { DB, BUCKET, close } = openStorage(process.env.SSP_DATA_DIR || '/data');
+const support = await configureSupport({
+  origin,
+  key: process.env.SUPPORT_API_KEY || supportKeyFromSecret(authContents),
+  production: true,
+});
 const secureHeaders = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const sessionSeconds = 8 * 60 * 60;
 const nowSeconds = () => Math.floor(Date.now() / 1000);
@@ -70,6 +77,7 @@ const server = createServer(async (incoming, outgoing) => {
     let path;
     try { path = decodeURIComponent(url.pathname); }
     catch { outgoing.writeHead(400, secureHeaders).end('Malformed URL'); return; }
+    if (handleSupportRequest({ support, pathname: url.pathname, request: incoming, response: outgoing })) return;
     if (path === '/api/health' && ['GET', 'HEAD'].includes(incoming.method)) {
       await DB.prepare('SELECT COUNT(*) FROM settings').first();
       outgoing.writeHead(200, { ...secureHeaders, 'Content-Type': 'application/json' })
@@ -131,7 +139,9 @@ const server = createServer(async (incoming, outgoing) => {
 
 server.listen(Number(process.env.PORT || 8080), process.env.HOST || '0.0.0.0', () => {
   console.log('SSP HTTP server listening');
+  if (support) void registerSupport(support);
 });
+server.on('close', () => { if (support) void support.close(); });
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => server.close(() => close()));
 }
