@@ -53,3 +53,5 @@
 .game .dpad button{color:#eef9ff;border-color:#587897}
 @media (max-width:560px){.game .support .help{min-width:96px;font-size:12px}.game-header .tools{gap:4px}}
 @media (orientation:landscape) and (max-height:600px){.game .support{display:block;padding:0}.game .support .help{min-width:0;width:100%}.game .dpad{margin-left:auto}}
+/* Keep the arcade HUD focused on the score. */
+.game .mission,.game .rescue{display:none}
