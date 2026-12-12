@@ -24,12 +24,18 @@ export function startIconPlayback(video, {document: page, motion, window: browse
   const bindings = [
     [video, 'loadeddata'], [video, 'canplay'],
     [page, 'visibilitychange'], [motion, 'change'], [browser, 'pageshow'],
-    [page, 'pointerdown'], [page, 'keydown'],
+    [page, 'pointerdown'], [page, 'keydown'], [browser, 'online'],
+    [video, 'suspend'],
   ];
   for (const [target, event] of bindings) target.addEventListener(event, update);
+  const observer = browser.IntersectionObserver ? new browser.IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) update();
+  }, {rootMargin: '100px'}) : null;
+  observer?.observe(video);
   update();
   return () => {
     disposed = true;
+    observer?.disconnect();
     for (const [target, event] of bindings) target.removeEventListener(event, update);
     video.autoplay = false;
     video.pause();

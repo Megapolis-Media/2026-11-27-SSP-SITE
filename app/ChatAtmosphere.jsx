@@ -15,7 +15,7 @@ function Lights({celebrate,reduced}){
  useEffect(()=>{if(celebrate)burst.current=clock.elapsedTime},[celebrate,clock]);
  useEffect(()=>()=>{star.dispose();glow.dispose()},[star,glow]);
  useFrame(({clock},dt)=>{if(reduced||document.hidden)return;const t=clock.elapsedTime,age=t-burst.current;
-  row.current?.children.forEach((group,i)=>{const wave=age>0&&age<2.8?Math.max(0,1-Math.abs(age*8-i)*.75):0;group.rotation.z=Math.sin(t*.65+i*.43)*.055;const lamp=group.children[2];lamp.material.emissiveIntensity=.65+(Math.sin(t*.85-i*.6)+1)*.22+wave*1.7;group.children[3].material.opacity=.28+wave*.45;});
+  row.current?.children.forEach((group,i)=>{const wave=age>0&&age<2.8?Math.max(0,1-Math.abs(age*8-i)*.75):0;group.rotation.z=Math.sin(t*.65+i*.43)*.055;const lamp=group.children[2];const pulse=Math.pow((Math.sin(t*1.5-i*.65)+1)/2,3);lamp.material.emissiveIntensity=.18+pulse*2.6+wave*1.7;group.children[3].material.opacity=.08+pulse*.65+wave*.2;});
   stars.current?.children.forEach((group,i)=>{group.rotation.y+=Math.min(dt,.05)*.16;group.rotation.z=Math.sin(t*.55+i)*.09;});
  });
  return <><ambientLight intensity={1.7}/><directionalLight position={[2,4,5]} intensity={3.4}/><directionalLight position={[-5,0,3]} color="#7aaeff" intensity={2}/>

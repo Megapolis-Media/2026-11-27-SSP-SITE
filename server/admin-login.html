@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Вход в админку · SSP SOFT</title>
+  <style>body{margin:0;background:#f3f6fa;color:#192438;font:16px/1.5 system-ui,sans-serif}
+  main{box-sizing:border-box;width:min(92%,460px);margin:clamp(24px,8vh,80px) auto;padding:clamp(18px,4vw,32px);background:#fff;border:1px solid #c9d4e5;border-radius:20px}
+  a{color:#25468c}h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:18px 0}
+  label{display:block;font-weight:600}input,button{box-sizing:border-box;min-height:44px;font:inherit;border-radius:8px;padding:8px 12px}
+  input{display:block;width:100%;margin:6px 0 16px;border:1px solid #697b9a}
+  button{border:1px solid #25468c;background:#25468c;color:#fff;font-weight:700;cursor:pointer}
+  :focus-visible{outline:2px solid #25468c;outline-offset:3px}
+  [role=alert]{color:#a62234;margin-top:0}[role=alert]:empty{display:none}</style>
+</head>
+<body>
+  <main>
+    <a href="/">SSP SOFT</a>
+    <h1>Вход в админку</h1>
+    <form method="post" action="/admin/login?return_to=__RETURN_TO__">
+      <label for="password">Пароль</label>
+      <input id="password" type="password" name="password" autocomplete="current-password" maxlength="128" required aria-describedby="login-error">
+      <p id="login-error" role="alert">__ERROR__</p>
+      <button type="submit">Войти</button>
+    </form>
+  </main>
+</body>
+</html>
