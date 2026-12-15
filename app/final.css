@@ -115,3 +115,15 @@ footer{padding-bottom:130px}footer .ssp-brand img{width:120px;height:auto}
   .footer-studio { margin-inline-start: auto; justify-content: flex-end; }
   .footer-studio .mm-brand { width: clamp(112px, 33vw, 170px); }
 }
+
+/* The radio toggle and range are independent controls on one surface. */
+.radio-panel{width:fit-content;max-width:100%;pointer-events:auto}
+.hero .radio-panel .radio-button{width:100%;min-width:min(280px,100%);border-radius:10px 10px 0 0;padding-bottom:5px}
+.radio-panel .radio-button:hover{transform:none}
+.radio-volume{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;color:var(--lime);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.radio-panel .radio-volume{background:var(--lime);color:var(--navy);border-radius:0 0 10px 10px;padding-bottom:3px}
+.radio-volume input[type=range]{flex:1;min-width:0;width:0;height:36px;margin:0;cursor:pointer;accent-color:currentColor;color:inherit;touch-action:pan-y}
+.radio-panel input[type=range]{color-scheme:light}
+.radio-volume input:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.radio-volume span{min-width:4ch;text-align:right}
+@media(max-width:600px){.hero .radio-panel .radio-button{gap:10px;padding-right:12px}footer{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
